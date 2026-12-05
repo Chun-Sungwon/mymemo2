@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>AI 업무 &amp; 스터디 로그</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20243a;
+      --muted: #81869a;
+      --line: #e9eaf1;
+      --paper: #fff;
+      --background: #f6f7fb;
+      --purple: #6f5bea;
+      --purple-soft: #f0edff;
+      --mint: #e8f7f1;
+      --shadow: 0 12px 35px rgba(37, 39, 67, .06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1160px; margin: 0 auto; padding: 34px 28px 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-mark {
+      display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px;
+      background: linear-gradient(145deg, #8273f4, #6754dc); color: white; font-size: 20px;
+      box-shadow: 0 7px 16px rgba(111, 91, 234, .22);
+    }
+    .today { color: var(--muted); font-size: 13px; }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--purple); font-size: 12px; font-weight: 750; letter-spacing: 1.2px; }
+    h1 { margin: 0; font-size: clamp(29px, 4vw, 40px); line-height: 1.2; letter-spacing: -1.7px; }
+    .subtitle { margin: 11px 0 0; color: var(--muted); }
+    .date-pill { flex: 0 0 auto; padding: 10px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: #5e6277; font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 26px; }
+    .stat { display: flex; align-items: center; gap: 14px; padding: 19px 21px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+    .stat-icon { display: grid; width: 43px; height: 43px; flex: 0 0 auto; place-items: center; border-radius: 14px; background: var(--purple-soft); font-size: 20px; }
+    .stat:nth-child(2) .stat-icon { background: var(--mint); }
+    .stat:nth-child(3) .stat-icon { background: #fff3e7; }
+    .stat-label { display: block; color: var(--muted); font-size: 12px; }
+    .stat-value { display: block; margin-top: 2px; font-size: 21px; font-weight: 750; letter-spacing: -.5px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .85fr); align-items: start; gap: 22px; }
+    .panel { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
+    .list-panel { min-height: 520px; padding: 24px; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.5px; }
+    .record-count { margin-left: 7px; color: var(--muted); font-size: 13px; font-weight: 500; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .filter {
+      padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px;
+      background: white; color: #777b8f; font-size: 12px; transition: .15s ease;
+    }
+    .filter:hover { border-color: #c9c2ff; color: var(--purple); }
+    .filter.active { border-color: var(--purple); background: var(--purple); color: white; }
+    .search-wrap { position: relative; }
+    .search-wrap span { position: absolute; top: 9px; left: 12px; color: #999db0; }
+    .search { width: 200px; padding: 9px 12px 9px 34px; border: 1px solid var(--line); border-radius: 10px; outline: none; font-size: 12px; }
+    .search:focus, input:focus, select:focus, textarea:focus { border-color: #a99df7; box-shadow: 0 0 0 3px rgba(111, 91, 234, .1); outline: none; }
+    .entries { display: grid; gap: 12px; }
+    .entry { padding: 17px 18px; border: 1px solid var(--line); border-radius: 14px; transition: border-color .15s ease, transform .15s ease; }
+    .entry:hover { transform: translateY(-1px); border-color: #d7d2f8; }
+    .entry-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; }
+    .badge.work { background: #f0edff; color: #6654d9; }
+    .badge.study { background: #e9f7f1; color: #2f9270; }
+    .entry-date { color: #a0a3b2; font-size: 11px; }
+    .entry h3 { margin: 0; font-size: 15px; letter-spacing: -.25px; }
+    .entry-description { margin: 7px 0 0; color: #777b8d; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .entry-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { color: #8c8fa0; font-size: 11px; }
+    .tag::before { content: "#"; color: #aaa4df; }
+    .delete-entry { padding: 4px 7px; border: 0; background: transparent; color: #aaaebe; font-size: 11px; }
+    .delete-entry:hover { color: #d05463; }
+    .empty { padding: 68px 15px; text-align: center; color: var(--muted); }
+    .empty-icon { margin-bottom: 12px; font-size: 35px; }
+    .empty strong { display: block; margin-bottom: 4px; color: #4a4e62; font-size: 14px; }
+    .form-panel { padding: 24px; }
+    .form-intro { margin: 5px 0 21px; color: var(--muted); font-size: 12px; }
+    .field { margin-bottom: 15px; }
+    .field label { display: block; margin-bottom: 7px; color: #55596d; font-size: 12px; font-weight: 700; }
+    .required { color: #e07883; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); font-size: 13px; }
+    input::placeholder, textarea::placeholder { color: #b2b5c2; }
+    textarea { min-height: 105px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .submit {
+      display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 5px; padding: 12px; border: 0; border-radius: 11px; background: var(--purple);
+      color: white; font-size: 13px; font-weight: 700; box-shadow: 0 7px 15px rgba(111, 91, 234, .2);
+    }
+    .submit:hover { background: #5f4bd4; }
+    .privacy-note { margin: 13px 0 0; color: #a0a3b2; text-align: center; font-size: 11px; }
+    @media (max-width: 800px) {
+      .shell { padding: 24px 18px 45px; }
+      .topbar { margin-bottom: 38px; }
+      .layout { grid-template-columns: 1fr; }
+      .form-panel { grid-row: 1; }
+    }
+    @media (max-width: 520px) {
+      .hero { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .date-pill { padding: 8px 11px; }
+      .stats { gap: 8px; }
+      .stat { align-items: flex-start; flex-direction: column; gap: 9px; padding: 13px 12px; }
+      .stat-icon { width: 35px; height: 35px; border-radius: 11px; font-size: 17px; }
+      .stat-value { font-size: 18px; }
+      .list-panel, .form-panel { padding: 18px; }
+      .panel-heading { align-items: flex-start; flex-direction: column; }
+      .search { width: 100%; }
+      .search-wrap { width: 100%; }
+      .form-row { gap: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>AI Study Memo</span></div>
+      <div class="today" id="today"></div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">MY AI JOURNAL</p>
+        <h1 id="page-title">기록이 쌓이면,<br>나만의 인사이트가 돼요.</h1>
+        <p class="subtitle">AI 업무와 공부의 순간을 차곡차곡 기록해 보세요.</p>
+      </div>
+      <div class="date-pill" id="date-pill"></div>
+    </section>
+
+    <section class="stats" aria-label="기록 통계">
+      <div class="stat"><span class="stat-icon" aria-hidden="true">📝</span><div><span class="stat-label">전체 기록</span><strong class="stat-value" id="total-count">0개</strong></div></div>
+      <div class="stat"><span class="stat-icon" aria-hidden="true">💼</span><div><span class="stat-label">AI 업무</span><strong class="stat-value" id="work-count">0개</strong></div></div>
+      <div class="stat"><span class="stat-icon" aria-hidden="true">📚</span><div><span class="stat-label">AI 스터디</span><strong class="stat-value" id="study-count">0개</strong></div></div>
+    </section>
+
+    <div class="layout">
+      <section class="panel list-panel" aria-labelledby="records-title">
+        <div class="panel-heading">
+          <h2 id="records-title">나의 기록 <span class="record-count" id="visible-count"></span></h2>
+          <label class="search-wrap"><span aria-hidden="true">⌕</span><input class="search" id="search" type="search" placeholder="기록 검색하기" aria-label="기록 검색하기"></label>
+        </div>
+        <div class="filters" role="group" aria-label="기록 종류 필터">
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button class="filter" type="button" data-filter="work" aria-pressed="false">💼 업무</button>
+          <button class="filter" type="button" data-filter="study" aria-pressed="false">📚 스터디</button>
+        </div>
+        <div class="entries" id="entries" aria-live="polite"></div>
+      </section>
+
+      <aside class="panel form-panel">
+        <h2>새 기록 남기기</h2>
+        <p class="form-intro">오늘의 업무와 배움을 기록해 보세요.</p>
+        <form id="record-form">
+          <div class="field">
+            <label for="category">기록 종류 <span class="required">*</span></label>
+            <select id="category" name="category" required>
+              <option value="work">💼 AI 업무</option>
+              <option value="study">📚 AI 스터디</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="title">제목 <span class="required">*</span></label>
+            <input id="title" name="title" maxlength="100" placeholder="예: ChatGPT로 회의록 정리하기" required>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="date">날짜 <span class="required">*</span></label>
+              <input id="date" name="date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="tool">사용한 AI</label>
+              <input id="tool" name="tool" maxlength="40" placeholder="예: ChatGPT">
+            </div>
+          </div>
+          <div class="field">
+            <label for="description">내용</label>
+            <textarea id="description" name="description" maxlength="1000" placeholder="무엇을 했고, 어떤 점을 배웠나요?"></textarea>
+          </div>
+          <div class="field">
+            <label for="tags">태그</label>
+            <input id="tags" name="tags" maxlength="120" placeholder="예: 프롬프트, 자동화 (쉼표로 구분)">
+          </div>
+          <button class="submit" type="submit"><span aria-hidden="true">＋</span> 기록 저장하기</button>
+          <p class="privacy-note">기록은 이 브라우저에 안전하게 저장됩니다.</p>
+        </form>
+      </aside>
+    </div>
+  </main>
+  <script>
+    (function () {
+      const storageKey = "ai-study-memo-records";
+      const form = document.getElementById("record-form");
+      const entriesEl = document.getElementById("entries");
+      const searchEl = document.getElementById("search");
+      const filterButtons = Array.from(document.querySelectorAll(".filter"));
+      let activeFilter = "all";
+      let records = loadRecords();
+
+      function loadRecords() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) return [];
+          const parsed = JSON.parse(saved);
+          return Array.isArray(parsed) ? parsed.filter(function (record) {
+            return record && typeof record.id === "string" &&
+              (record.category === "work" || record.category === "study") &&
+              typeof record.title === "string" && typeof record.date === "string";
+          }) : [];
+        } catch (error) {
+          console.error("기록을 불러오지 못했습니다.", error);
+          return [];
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(records));
+          return true;
+        } catch (error) {
+          console.error("기록을 저장하지 못했습니다.", error);
+          window.alert("기록을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.");
+          return false;
+        }
+      }
+
+      function formatDate(value) {
+        const parts = value.split("-");
+        return parts.length === 3 ? parts[0] + "." + parts[1] + "." + parts[2] : value;
+      }
+
+      function render() {
+        const query = searchEl.value.trim().toLocaleLowerCase("ko");
+        const filtered = records.filter(function (record) {
+          const matchesFilter = activeFilter === "all" || record.category === activeFilter;
+          const searchable = [record.title, record.description, record.tool, ...(record.tags || [])]
+            .join(" ").toLocaleLowerCase("ko");
+          return matchesFilter && searchable.includes(query);
+        });
+
+        document.getElementById("total-count").textContent = records.length + "개";
+        document.getElementById("work-count").textContent = records.filter(function (r) { return r.category === "work"; }).length + "개";
+        document.getElementById("study-count").textContent = records.filter(function (r) { return r.category === "study"; }).length + "개";
+        document.getElementById("visible-count").textContent = filtered.length + "개";
+
+        if (!filtered.length) {
+          const isEmpty = records.length === 0;
+          entriesEl.innerHTML = '<div class="empty"><div class="empty-icon" aria-hidden="true">' + (isEmpty ? "✍️" : "🔎") +
+            '</div><strong>' + (isEmpty ? "첫 기록을 남겨볼까요?" : "검색 결과가 없어요.") + '</strong><span>' +
+            (isEmpty ? "오른쪽에서 AI 업무나 스터디를 추가해 보세요." : "다른 검색어나 필터를 선택해 보세요.") + "</span></div>";
+          return;
+        }
+
+        entriesEl.replaceChildren();
+        filtered.forEach(function (record) {
+          const article = document.createElement("article");
+          article.className = "entry";
+          const category = document.createElement("span");
+          category.className = "badge " + record.category;
+          category.textContent = record.category === "work" ? "💼 AI 업무" : "📚 AI 스터디";
+          const date = document.createElement("time");
+          date.className = "entry-date";
+          date.dateTime = record.date;
+          date.textContent = formatDate(record.date);
+          const top = document.createElement("div");
+          top.className = "entry-top";
+          top.append(category, date);
+          const title = document.createElement("h3");
+          title.textContent = record.title;
+          article.append(top, title);
+
+          if (record.description) {
+            const description = document.createElement("p");
+            description.className = "entry-description";
+            description.textContent = record.description;
+            article.append(description);
+          }
+
+          const footer = document.createElement("div");
+          footer.className = "entry-footer";
+          const tags = document.createElement("div");
+          tags.className = "tags";
+          (record.tags || []).forEach(function (value) {
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = value;
+            tags.append(tag);
+          });
+          if (record.tool) {
+            const tool = document.createElement("span");
+            tool.className = "tag";
+            tool.textContent = record.tool;
+            tags.prepend(tool);
+          }
+          const remove = document.createElement("button");
+          remove.className = "delete-entry";
+          remove.type = "button";
+          remove.textContent = "삭제";
+          remove.setAttribute("aria-label", record.title + " 기록 삭제");
+          remove.addEventListener("click", function () {
+            if (!window.confirm("이 기록을 삭제할까요?")) return;
+            const previous = records;
+            records = records.filter(function (item) { return item.id !== record.id; });
+            if (saveRecords()) render();
+            else records = previous;
+          });
+          footer.append(tags, remove);
+          article.append(footer);
+          entriesEl.append(article);
+        });
+      }
+
+      const now = new Date();
+      const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      document.getElementById("date").value = localDate;
+      document.getElementById("today").textContent = new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric", month: "long", day: "numeric", weekday: "long"
+      }).format(now);
+      document.getElementById("date-pill").textContent = new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric", month: "long", day: "numeric"
+      }).format(now);
+
+      filterButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          activeFilter = button.dataset.filter;
+          filterButtons.forEach(function (item) {
+            const active = item === button;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+          render();
+        });
+      });
+      searchEl.addEventListener("input", render);
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const record = {
+          id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+          category: data.get("category"),
+          title: data.get("title").trim(),
+          date: data.get("date"),
+          tool: data.get("tool").trim(),
+          description: data.get("description").trim(),
+          tags: data.get("tags").split(",").map(function (tag) { return tag.trim(); }).filter(Boolean)
+        };
+        if (!record.title) return;
+        records.unshift(record);
+        if (!saveRecords()) {
+          records.shift();
+          return;
+        }
+        form.reset();
+        document.getElementById("date").value = localDate;
+        render();
+        document.getElementById("title").focus();
+      });
+
+      render();
+    }());
+  </script>
+</body>
+</html>
