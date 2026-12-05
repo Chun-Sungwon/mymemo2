@@ -90,6 +90,20 @@
     .empty strong { display: block; margin-bottom: 4px; color: #4a4e62; font-size: 14px; }
     .form-panel { padding: 24px; }
     .form-intro { margin: 5px 0 21px; color: var(--muted); font-size: 12px; }
+    .guide-section { margin-top: 24px; padding: 26px; }
+    .guide-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .guide-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .guide-card { padding: 19px; border: 1px solid var(--line); border-radius: 14px; background: #fdfdff; }
+    .guide-card-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+    .guide-number { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: var(--purple-soft); color: var(--purple); font-size: 13px; font-weight: 750; }
+    .guide-card:nth-child(2) .guide-number { background: var(--mint); color: #2f9270; }
+    .guide-card:nth-child(3) .guide-number { background: #fff3e7; color: #c17a31; }
+    .guide-card h3 { margin: 0; font-size: 14px; letter-spacing: -.3px; }
+    .guide-card ol { display: grid; gap: 9px; margin: 0; padding-left: 19px; color: #6f7387; font-size: 12px; }
+    .guide-card li { padding-left: 2px; }
+    .guide-card li::marker { color: #9990e8; font-weight: 700; }
+    .guide-card strong { color: #45495c; font-weight: 700; }
     .field { margin-bottom: 15px; }
     .field label { display: block; margin-bottom: 7px; color: #55596d; font-size: 12px; font-weight: 700; }
     .required { color: #e07883; }
@@ -109,6 +123,7 @@
       .topbar { margin-bottom: 38px; }
       .layout { grid-template-columns: 1fr; }
       .form-panel { grid-row: 1; }
+      .guide-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
       .hero { align-items: flex-start; flex-direction: column; gap: 14px; }
@@ -118,6 +133,8 @@
       .stat-icon { width: 35px; height: 35px; border-radius: 11px; font-size: 17px; }
       .stat-value { font-size: 18px; }
       .list-panel, .form-panel { padding: 18px; }
+      .guide-section { padding: 18px; }
+      .guide-heading { align-items: flex-start; flex-direction: column; }
       .panel-heading { align-items: flex-start; flex-direction: column; }
       .search { width: 100%; }
       .search-wrap { width: 100%; }
@@ -199,6 +216,53 @@
         </form>
       </aside>
     </div>
+
+    <section class="panel guide-section" aria-labelledby="guide-title">
+      <div class="guide-heading">
+        <div>
+          <h2 id="guide-title">HTML 화면 만들고 배포하기</h2>
+          <p>작업 폴더에서 만든 HTML을 웹에 공개하고 코드 저장소에 보관하는 방법</p>
+        </div>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-number" aria-hidden="true">01</span>
+            <h3>HTML 웹 화면 만들기</h3>
+          </div>
+          <ol>
+            <li>바탕화면에 작업용 폴더를 만듭니다.</li>
+            <li>VS Code에서 해당 폴더를 엽니다.</li>
+            <li>AI assistant에게 HTML 파일 생성을 요청합니다.</li>
+            <li>완성된 HTML 파일이 작업 폴더에 생성되었는지 확인합니다.</li>
+          </ol>
+        </article>
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-number" aria-hidden="true">02</span>
+            <h3>Cloudflare Pages에 배포하기</h3>
+          </div>
+          <ol>
+            <li>Cloudflare에 로그인하고 <strong>Workers &amp; Pages</strong>로 이동합니다.</li>
+            <li><strong>Create application</strong>을 선택하고 <strong>Continue to Pages</strong>로 진행합니다.</li>
+            <li><strong>Get started</strong>에서 프로젝트 이름을 입력합니다.</li>
+            <li>작업 폴더를 업로드 영역에 끌어다 놓고 배포를 완료합니다.</li>
+          </ol>
+        </article>
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-number" aria-hidden="true">03</span>
+            <h3>GitHub에 업로드하기</h3>
+          </div>
+          <ol>
+            <li>GitHub의 <strong>My repositories</strong>에서 <strong>New repository</strong>를 선택합니다.</li>
+            <li>저장소 이름을 입력하고 <strong>Create repository</strong>를 누릅니다.</li>
+            <li><strong>Uploading an existing file</strong>을 열고 HTML 파일을 끌어다 놓습니다.</li>
+            <li><strong>Commit changes</strong>를 눌러 코드 저장소에 저장합니다.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
   </main>
   <script>
     (function () {
